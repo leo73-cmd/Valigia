@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1714">
+<title>La mia valigia</title>
+<style>
+:root{
+  --bg:#f3ede4;--ink:#1a1714;--mute:#8a8076;--gold:#b8925a;--gold-soft:#efe3cf;
+  --card:#fffdf9;--line:#e6dccd;--dark:#1a1714;--radius:20px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Didot","Bodoni 72",Georgia,"Times New Roman",serif;padding-bottom:calc(96px + var(--safe-b));min-height:100vh}
+button,input,select{font-family:inherit}
+
+/* Header */
+header{
+  position:relative;overflow:hidden;
+  padding:calc(34px + var(--safe-t)) 22px 26px;
+  background:radial-gradient(120% 140% at 100% 0%,#3a2f22 0%,#1a1714 55%,#110f0d 100%);
+  color:#f7f0e6;
+}
+header::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.kicker{font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+h1{margin:6px 0 4px;font-size:40px;font-weight:400;font-style:italic;letter-spacing:-.01em;line-height:1.05}
+.sub{font:14px/1.4 -apple-system,"SF Pro Text",Helvetica,sans-serif;color:#cfc4b4}
+
+main{padding:16px 14px 0;max-width:1100px;margin:0 auto}
+
+/* Pannelli */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(60,40,20,.25)}
+.panel-title{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.panel-title h2{margin:0;font-weight:400;font-style:italic;font-size:22px}
+.panel-title .n{font:600 11px -apple-system,"SF Pro Text",Helvetica,sans-serif;color:var(--gold);letter-spacing:.14em}
+label{display:block;font:600 11px -apple-system,"SF Pro Text",Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 7px}
+input,select{
+  width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;
+  background:#fff;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;
+}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input:focus,select:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+
+/* Pulsanti */
+.btn{
+  height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);
+  font:600 12px -apple-system,"SF Pro Text",Helvetica,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:transform .08s ease,background .2s;
+}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--ink);color:#f7f0e6}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1714}
+
+/* Destinazioni */
+.dest-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.dest-row .btn{height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--dark);color:#f7f0e6;font:500 14px -apple-system,"SF Pro Text",Helvetica,sans-serif}
+.chip button{border:0;background:rgba(255,255,255,.14);color:#f7f0e6;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1}
+.note{font:14px/1.5 -apple-system,"SF Pro Text",Helvetica,sans-serif;color:var(--mute)}
+#weather{margin-top:12px}
+
+/* Giorni meteo */
+.days{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:0 -4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.day{min-width:132px;scroll-snap-align:start;border-radius:16px;padding:12px;background:#fff;border:1px solid var(--line);font:14px -apple-system,"SF Pro Text",Helvetica,sans-serif}
+.day.work{background:linear-gradient(180deg,var(--gold-soft),#fff 60%)}
+.day .d{font-weight:600;font-size:14px}
+.day .temp{margin-top:8px;font-family:Georgia,serif;font-size:20px}
+.day .line{margin-top:4px;font-size:12px;color:var(--mute)}
+.tag{font:600 10px -apple-system,"SF Pro Text",Helvetica,sans-serif;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+
+/* Statistiche */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr);gap:14px}}
+.stat{background:linear-gradient(180deg,#fff,#faf6ef);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.stat b{display:block;font-size:34px;font-weight:400;line-height:1}
+.stat span{display:block;margin-top:8px;font:600 10px -apple-system,"SF Pro Text",Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.season{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:999px;background:var(--gold-soft);font:500 13px -apple-system,"SF Pro Text",Helvetica,sans-serif;color:#5a4424}
+.season::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+#checkMsg{color:#a4442e;margin-top:10px}
+
+/* Consigli */
+.sugg{margin:0;padding:0;list-style:none;font:15px/1.5 -apple-system,"SF Pro Text",Helvetica,sans-serif}
+.sugg li{padding:12px 0 12px 22px;border-top:1px solid var(--line);position:relative}
+.sugg li:first-child{border-top:0}
+.sugg li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.sugg b{font-weight:600}
+
+/* Categorie */
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 8px;box-shadow:0 10px 30px -22px rgba(60,40,20,.35);break-inside:avoid}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.card-h h3{margin:0;font-weight:400;font-style:italic;font-size:22px}
+.card-h .meta{display:flex;align-items:center;gap:8px}
+.pill{font:600 10px -apple-system,"SF Pro Text",Helvetica,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--gold-soft);color:#6b4f25}
+.pill.manual{background:#f1eee9;color:var(--mute)}
+.pill.fixed{background:var(--ink);color:var(--gold)}
+.count{font:600 13px -apple-system,"SF Pro Text",Helvetica,sans-serif;color:var(--ink);min-width:36px;text-align:right}
+
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:56px;border-top:1px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.item .name{flex:1;font-size:17px;line-height:1.2}
+.item.done .name{text-decoration:line-through;color:var(--mute)}
+.item.done{opacity:.6}
+input[type=checkbox]{width:26px;height:26px;margin:0;flex:0 0 auto;accent-color:var(--ink);border-radius:8px}
+.qty{display:flex;align-items:center;background:#faf7f2;border:1px solid var(--line);border-radius:999px;overflow:hidden;height:40px}
+.qty button{width:40px;height:40px;border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--ink);line-height:1}
+.qty button:active{background:var(--gold-soft)}
+.qty input{width:48px;height:40px;text-align:center;border:0;border-radius:0;padding:0;background:transparent;font:600 16px -apple-system,"SF Pro Text",Helvetica,sans-serif;-moz-appearance:textfield}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* Barra azioni (fissa in basso su iPhone) */
+.actions{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;
+  display:flex;gap:8px;justify-content:center;align-items:center;
+  padding:12px 14px calc(12px + var(--safe-b));
+  background:rgba(243,237,228,.86);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-top:1px solid var(--line);
+}
+.actions .btn{flex:1;max-width:160px;padding:0 10px}
+.print-head{display:none}
+
+@media print{
+  body{background:#fff;padding:0}
+  header{background:none;color:#000;padding:0 0 8px}
+  header::after{display:none}
+  header .kicker{color:#555}
+  .no-print{display:none!important}
+  .print-head{display:block;font:13px -apple-system,Helvetica,sans-serif;margin-bottom:10px}
+  main{padding:0;max-width:none}
+  .card{border:1px solid #999;box-shadow:none;margin-bottom:8px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px}
+  .qty{border:0;background:none}
+  .qty button{display:none}
+  .qty input{width:40px;border:0;background:none}
+  input,select{border:0;background:none;padding:0;height:auto}
+  .item .name{font-size:14px}
+}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#f7f0e6;padding:12px 16px;border-radius:14px;font:14px/1.4 -apple-system,"SF Pro Text",Helvetica,sans-serif;transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#frameNote{border-color:var(--gold)}
+#frameNote b{font-weight:600;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Atelier della partenza</div>
+  <h1>La mia valigia</h1>
+  <div class="sub">Configura il viaggio e prepara i capi, uno a uno.</div>
+</header>
+
+<main>
+  <div class="print-head" id="printHead"></div>
+  <section class="panel no-print" id="frameNote" style="display:none">
+    <b>Stampa e condivisione</b>
+    <p class="note" style="margin:8px 0 0">Stai vedendo la valigia nell'anteprima dell'app, dove il browser blocca stampa e condivisione. Scarica il file e aprilo con Safari: lì Stampa ti offre AirPrint e Salva in PDF, e Condividi ti mostra tutte le app.</p>
+  </section>
+
+  <section class="panel no-print">
+    <div class="panel-title"><span class="n">01</span><h2>Il viaggio</h2></div>
+    <div class="grid3">
+      <div><label for="start">Partenza</label><input type="date" id="start"></div>
+      <div><label for="end">Rientro</label><input type="date" id="end"></div>
+      <div><label for="purpose">Scopo</label>
+        <select id="purpose">
+          <option value="lavoro">Lavoro</option>
+          <option value="vacanza">Vacanza</option>
+          <option value="misto">Lavoro e vacanza</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><label for="evenings">Sere fuori</label><input type="number" inputmode="numeric" id="evenings" min="0" value="2"></div>
+      <div><label for="seasonMode">Stagione</label>
+        <select id="seasonMode">
+          <option value="auto">Automatica</option>
+          <option value="inverno">Inverno</option>
+          <option value="mezza">Mezza stagione</option>
+          <option value="estate">Estate</option>
+        </select>
+      </div>
+    </div>
+    <div id="checkMsg" class="note"></div>
+  </section>
+
+  <section class="panel no-print">
+    <div class="panel-title"><span class="n">02</span><h2>Destinazioni e meteo</h2></div>
+    <div class="dest-row">
+      <div><label for="destInput">Aggiungi città</label><input id="destInput" placeholder="Es. Milano" autocapitalize="words"></div>
+      <button class="btn" id="addDest">Aggiungi</button>
+    </div>
+    <div id="destChips" class="chips"></div>
+    <div style="margin-top:14px"><button class="btn solid" id="fetchWeather" style="width:100%">Aggiorna meteo</button></div>
+    <div id="weather" class="note"></div>
+    <div id="days" class="days"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title"><span class="n">03</span><h2>Riepilogo</h2></div>
+    <div class="stats" id="stats"></div>
+    <div id="season"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title"><span class="n">04</span><h2>Consigli</h2></div>
+    <ul class="sugg" id="sugg"></ul>
+  </section>
+
+  <section class="cards" id="cards"></section>
+</main>
+
+<nav class="actions no-print">
+  <button class="btn" id="reset">Ricalcola</button>
+  <button class="btn solid" id="printBtn">Stampa</button>
+  <button class="btn gold" id="share">Condividi</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+let forecasts = {};
+let lastQ = {};
+let state = { checks: {}, ov: {}, dest: [] };
+
+const CATS = [
+  { t: 'Intimo', items: [{ k: 'intimo', n: 'Intimo' }] },
+  { t: 'Calze', items: [{ k: 'calze', n: 'Calze' }] },
+  { t: 'Abiti', items: [{ k: 'abiti', n: 'Abito' }] },
+  { t: 'Giacche', items: [{ k: 'giacche', n: 'Giacca' }] },
+  { t: 'Maglioni', items: [{ k: 'maglioni', n: 'Maglione' }] },
+  { t: 'Pantaloni', items: [{ k: 'pantaloni', n: 'Pantaloni' }] },
+  { t: 'Camicie', items: [{ k: 'camicie', n: 'Camicia' }] },
+  { t: 'Cravatte', items: [{ k: 'cravatte', n: 'Cravatta' }] },
+  { t: 'Cinture', items: [{ k: 'cinture', n: 'Cintura' }] },
+  { t: 'Scarpe', items: [{ k: 'scarpe', n: 'Paio di scarpe' }] },
+  { t: 'Giubbotti', items: [{ k: 'giubbotti', n: 'Giubbotto' }] },
+  { t: 'Magliette', items: [{ k: 'magliette', n: 'Maglietta' }] },
+  { t: 'Fissi', fixed: true, items: [
+    { k: 'kitPulizia', n: 'Kit pulizia personale' },
+    { k: 'kitBarba', n: 'Kit barba' },
+    { k: 'ciabatte', n: 'Ciabatte' },
+    { k: 'pigiama', n: 'Pigiama' }
+  ]}
+];
+const ALLKEYS = CATS.flatMap(c => c.items.map(i => i.k));
+const FIXED = ['kitPulizia', 'kitBarba', 'ciabatte', 'pigiama'];
+const PROPOSED = {
+  lavoro: ['intimo', 'calze', 'abiti', 'camicie', ...FIXED],
+  vacanza: ALLKEYS.filter(k => !['abiti', 'camicie', 'cravatte'].includes(k)),
+  misto: ALLKEYS
+};
+const PURPOSE_LABEL = { lavoro: 'Lavoro', vacanza: 'Vacanza', misto: 'Lavoro e vacanza' };
+const SEASON_LABEL = { inverno: 'Inverno', mezza: 'Mezza stagione', estate: 'Estate' };
+
+/* ---------- utilità ---------- */
+function ymd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parse(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function fmt(d) {
+  return d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+const hcache = {};
+function holidays(y) {
+  if (!hcache[y]) {
+    const s = new Set(['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].map(x => y + '-' + x));
+    s.add(ymd(new Date(easter(y).getTime() + DAY)));
+    hcache[y] = s;
+  }
+  return hcache[y];
+}
+function isWorking(d) {
+  const w = d.getDay();
+  return w > 0 && w < 6 && !holidays(d.getFullYear()).has(ymd(d));
+}
+
+/* ---------- calcolo viaggio ---------- */
+function tripInfo() {
+  const s = $('start').value, e = $('end').value;
+  if (!s || !e) return null;
+  const a = parse(s), b = parse(e);
+  const diff = Math.round((b - a) / DAY);
+  if (diff < 0) return { error: 'Il rientro è prima della partenza.' };
+  const days = [];
+  let work = 0, off = 0, total;
+  if (diff === 0) {
+    total = 1;
+    const w = isWorking(a);
+    days.push({ date: a, weight: 1, working: w });
+    w ? (work = 1) : (off = 1);
+  } else {
+    total = diff;
+    for (let i = 0; i <= diff; i++) {
+      const d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i);
+      const weight = (i === 0 || i === diff) ? 0.5 : 1;
+      const working = isWorking(d);
+      days.push({ date: d, weight, working });
+      working ? (work += weight) : (off += weight);
+    }
+  }
+  return { a, b, diff, total, work, off, days, depWorking: isWorking(a) };
+}
+
+/* ---------- meteo aggregato ---------- */
+function dayWeather(ds) {
+  const rows = [];
+  for (const c of Object.keys(forecasts)) {
+    const f = forecasts[c].find(x => x.date === ds);
+    if (f) rows.push({ c, ...f });
+  }
+  if (!rows.length) return null;
+  return {
+    tmin: Math.min(...rows.map(r => r.tmin)),
+    tmax: Math.max(...rows.map(r => r.tmax)),
+    rain: Math.max(...rows.map(r => r.rain || 0)),
+    rows
+  };
+}
+function allWeather(info) {
+  return info.days.map(d => dayWeather(ymd(d.date))).filter(Boolean);
+}
+function seasonOf(info) {
+  const mode = $('seasonMode').value;
+  if (mode !== 'auto') return { s: mode, reason: 'scelta manuale' };
+  const ws = allWeather(info);
+  if (ws.length) {
+    const avg = ws.reduce((t, w) => t + (w.tmin + w.tmax) / 2, 0) / ws.length;
+    const s = avg < 11 ? 'inverno' : avg > 21 ? 'estate' : 'mezza';
+    return { s, reason: 'temperature previste, media ' + Math.round(avg) + '°C' };
+  }
+  const m = info.a.getMonth();
+  const s = [11, 0, 1].includes(m) ? 'inverno' : [5, 6, 7].includes(m) ? 'estate' : 'mezza';
+  return { s, reason: 'dal mese di partenza' };
+}
+
+/* ---------- quantità ---------- */
+function quantities(info, evenings, season, purpose, rainCount) {
+  const q = {};
+  const hasOff = info.days.some(d => !d.working);
+  q.intimo = Math.ceil(info.total) + 1;
+  q.calze = Math.ceil(info.total) + 1;
+  q.camicie = Math.ceil(info.work) + 1;
+  q.abiti = Math.max(1, Math.ceil(info.work / 2) - (info.depWorking ? 1 : 0));
+  q.magliette = Math.ceil(info.off);
+  q.pantaloni = Math.max(1, Math.ceil(info.total / 3));
+  q.giacche = 1 + Math.ceil(evenings / 3);
+  q.maglioni = season === 'inverno' ? Math.ceil(info.total / 2)
+             : season === 'mezza' ? Math.ceil(info.total / 3)
+             : (evenings > 0 ? 1 : 0);
+  q.cravatte = Math.ceil(info.work / 2);
+  q.cinture = hasOff ? 1 : 0;
+  q.scarpe = 1 + (info.total > 7 ? 1 : 0);
+  q.giubbotti = season === 'estate' ? (rainCount ? 1 : 0) : 1;
+  q.kitPulizia = 1; q.kitBarba = 1; q.ciabatte = 1; q.pigiama = 1;
+
+  if (purpose === 'vacanza') {
+    q.abiti = 0; q.camicie = 0; q.cravatte = 0;
+  } else if (purpose === 'lavoro') {
+    ALLKEYS.forEach(k => { if (!PROPOSED.lavoro.includes(k)) q[k] = 0; });
+  }
+  return q;
+}
+
+function suggestions(info, evenings, season, purpose, ws) {
+  const out = [];
+  out.push('<b>Partenza · ' + fmt(info.a) + '</b><br>' +
+    (info.depWorking ? 'Giornata lavorativa: abito o giacca comoda.' : 'Giornata libera: abbigliamento comodo a strati.') +
+    ' In borsa a mano: cambio di intimo, una camicia o maglietta e il kit pulizia.');
+  out.push('<b>Rientro · ' + fmt(info.b) + '</b><br>Abbigliamento comodo a strati, con maglione o giacca leggera per il viaggio di ritorno.');
+  if (ws.length) {
+    const minT = Math.min(...ws.map(w => w.tmin));
+    const maxT = Math.max(...ws.map(w => w.tmax));
+    const maxRain = Math.max(...ws.map(w => w.rain));
+    if (minT < 5) out.push('<b>Freddo intenso</b>, minime fino a ' + Math.round(minT) + '°C: cappotto o piumino, sciarpa e guanti.');
+    else if (minT < 12) out.push('<b>Temperature fresche</b>, minime fino a ' + Math.round(minT) + '°C: giacca pesante e maglione, anche di sera.');
+    if (maxT > 26) out.push('<b>Caldo</b>, massime fino a ' + Math.round(maxT) + '°C: tessuti leggeri, cappello e protezione solare.');
+    if (maxRain >= 40) out.push('<b>Pioggia prevista</b>, fino al ' + maxRain + '%: impermeabile o ombrello e scarpe adatte.');
+  } else {
+    out.push('<b>Meteo non disponibile</b>: consigli basati sulla stagione (' + SEASON_LABEL[season].toLowerCase() + ').');
+  }
+  if (evenings > 0) out.push('<b>Serate fuori · ' + evenings + '</b><br>Giacca e camicia curata per ogni uscita.');
+  if (purpose === 'vacanza') out.push('<b>Vacanza</b><br>Abiti, camicie e cravatte non sono proposti. Aggiungili a mano se ti servono.');
+  if (purpose === 'lavoro') out.push('<b>Lavoro</b><br>Proposti intimo, calze, abiti, camicie e fissi. Le altre voci partono da zero e sono modificabili.');
+  return out;
+}
+
+/* ---------- stato ---------- */
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem('valigia-v3') || 'null');
+    if (s) state = Object.assign({ checks: {}, ov: {}, dest: [] }, s);
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem('valigia-v3', JSON.stringify(state)); } catch (e) {}
+}
+function tick(k, v) { state.checks[k] = v; save(); render(); }
+function setQ(k, v) { state.ov[k] = Math.max(0, parseInt(v, 10) || 0); save(); render(); }
+function chg(k, d) {
+  const cur = state.ov[k] !== undefined ? state.ov[k] : (lastQ[k] || 0);
+  setQ(k, cur + d);
+}
+function addDest() {
+  const v = $('destInput').value.trim();
+  if (!v) return;
+  if (!state.dest.some(c => c.toLowerCase() === v.toLowerCase())) state.dest.push(v);
+  $('destInput').value = '';
+  save(); renderDest(); render();
+}
+function removeDest(i) {
+  const c = state.dest.splice(i, 1)[0];
+  delete forecasts[c];
+  save(); renderDest(); render();
+}
+function renderDest() {
+  $('destChips').innerHTML = state.dest.map((c, i) =>
+    '<span class="chip">' + esc(c) + '<button onclick="removeDest(' + i + ')" aria-label="Rimuovi ' + esc(c) + '">×</button></span>'
+  ).join('');
+}
+
+/* ---------- render ---------- */
+function render() {
+  const info = tripInfo();
+  if (!info || info.error) {
+    $('stats').innerHTML = '';
+    $('season').innerHTML = '';
+    $('sugg').innerHTML = '';
+    $('cards').innerHTML = '';
+    $('days').innerHTML = '';
+    $('checkMsg').textContent = info ? info.error : 'Inserisci le date di partenza e rientro.';
+    return;
+  }
+  const purpose = $('purpose').value;
+  const evenings = parseInt($('evenings').value, 10) || 0;
+  $('checkMsg').textContent = evenings > info.total ? 'Le sere fuori non possono superare i giorni totali.' : '';
+
+  const ws = allWeather(info);
+  const rainCount = ws.filter(w => w.rain >= 40).length;
+  const sea = seasonOf(info);
+  const q = quantities(info, evenings, sea.s, purpose, rainCount);
+  lastQ = q;
+
+  const r1 = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+  $('stats').innerHTML =
+    '<div class="stat"><b>' + info.total + '</b><span>Giorni</span></div>' +
+    '<div class="stat"><b>' + r1(info.work) + '</b><span>Lavorativi</span></div>' +
+    '<div class="stat"><b>' + r1(info.off) + '</b><span>Non lavorativi</span></div>' +
+    '<div class="stat"><b>' + evenings + '</b><span>Sere fuori</span></div>';
+  $('season').innerHTML = '<span class="season">' + SEASON_LABEL[sea.s] + ' · ' + sea.reason + '</span>';
+  $('sugg').innerHTML = suggestions(info, evenings, sea.s, purpose, ws).map(s => '<li>' + s + '</li>').join('');
+  $('printHead').textContent = 'Valigia · ' + PURPOSE_LABEL[purpose] + ' · ' + fmt(info.a) + ' → ' + fmt(info.b) +
+    ' · ' + info.total + ' giorni · ' + SEASON_LABEL[sea.s] + (state.dest.length ? ' · ' + state.dest.join(', ') : '');
+
+  $('days').innerHTML = info.days.map(x => {
+    const w = dayWeather(ymd(x.date));
+    const meteo = w
+      ? '<div class="temp">' + Math.round(w.tmin) + '° <span style="color:var(--mute)">/</span> ' + Math.round(w.tmax) + '°</div>' +
+        w.rows.map(r => '<div class="line">' + esc(r.c) + ' · pioggia ' + (r.rain ?? '–') + '%</div>').join('')
+      : '<div class="tag" style="margin-top:8px">Previsione n.d.</div>';
+    return '<div class="day ' + (x.working ? 'work' : '') + '">' +
+      '<div class="d">' + fmt(x.date) + '</div>' +
+      '<div class="tag" style="margin-top:4px">' + (x.working ? 'Lavorativo' : 'Non lavorativo') + '</div>' + meteo + '</div>';
+  }).join('');
+
+  const proposed = PROPOSED[purpose];
+  $('cards').innerHTML = CATS.map((cat, idx) => {
+    const isProp = cat.items.some(it => proposed.includes(it.k));
+    const label = cat.fixed ? 'fisso' : (cat.items.every(it => proposed.includes(it.k)) ? 'proposto' : (isProp ? 'parziale' : 'manuale'));
+    const pillClass = cat.fixed ? 'fixed' : (label === 'manuale' ? 'manual' : '');
+    const rows = cat.items.map(it => {
+      const qty = state.ov[it.k] !== undefined ? state.ov[it.k] : q[it.k];
+      const done = !!state.checks[it.k];
+      return '<div class="item ' + (done ? 'done' : '') + '">' +
+        '<input type="checkbox" aria-label="' + esc(it.n) + ' pronto" ' + (done ? 'checked' : '') + ' onchange="tick(\'' + it.k + '\', this.checked)">' +
+        '<span class="name">' + it.n + '</span>' +
+        '<div class="qty">' +
+          '<button onclick="chg(\'' + it.k + '\', -1)" aria-label="Diminuisci">−</button>' +
+          '<input type="number" inputmode="numeric" min="0" value="' + qty + '" onchange="setQ(\'' + it.k + '\', this.value)">' +
+          '<button onclick="chg(\'' + it.k + '\', 1)" aria-label="Aumenta">+</button>' +
+        '</div></div>';
+    }).join('');
+    const total = cat.items.reduce((t, it) => t + (state.ov[it.k] !== undefined ? state.ov[it.k] : q[it.k]), 0);
+    return '<div class="card"><div class="card-h"><h3>' + cat.t + '</h3>' +
+      '<div class="meta"><span class="pill ' + pillClass + '">' + label + '</span><span class="count">' + total + '</span></div></div>' +
+      rows + '</div>';
+  }).join('');
+}
+
+/* ---------- meteo ---------- */
+async function getForecast(city, start, end) {
+  try {
+    const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=it&format=json')).json();
+    if (!g.results || !g.results.length) throw new Error('città non trovata');
+    const { latitude, longitude, name, country } = g.results[0];
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + latitude + '&longitude=' + longitude +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto' +
+      '&start_date=' + ymd(start) + '&end_date=' + ymd(end);
+    const f = await (await fetch(url)).json();
+    return {
+      label: name + (country ? ', ' + country : ''),
+      days: f.daily.time.map((t, i) => ({
+        date: t,
+        tmax: f.daily.temperature_2m_max[i],
+        tmin: f.daily.temperature_2m_min[i],
+        rain: f.daily.precipitation_probability_max[i]
+      }))
+    };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+async function fetchWeather() {
+  const info = tripInfo();
+  if (!state.dest.length) { $('weather').textContent = 'Aggiungi almeno una città.'; return; }
+  if (!info || info.error) { $('weather').textContent = 'Inserisci date valide.'; return; }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const horizon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 15);
+  const start = info.a < today ? today : info.a;
+  const end = info.b > horizon ? horizon : info.b;
+  forecasts = {};
+  if (start > end) {
+    $('weather').textContent = 'Le previsioni arrivano al massimo a 16 giorni: uso la stagionalità per data.';
+    render();
+    return;
+  }
+  $('weather').textContent = 'Cerco le previsioni…';
+  const cities = state.dest.slice();
+  const results = await Promise.all(cities.map(c => getForecast(c, start, end)));
+  const msgs = results.map((r, i) => {
+    if (r.error) return cities[i] + ': non disponibile';
+    forecasts[cities[i]] = r.days;
+    return r.label + ': ' + r.days.length + ' giorni';
+  });
+  $('weather').textContent = msgs.join(' · ');
+  render();
+}
+
+/* ---------- azioni ---------- */
+function resetOverrides() { state.ov = {}; save(); render(); }
+
+
+/* ---------- stampa e condivisione ---------- */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function printNow() {
+  try {
+    window.print();
+  } catch (e) {
+    toast('Stampa non disponibile qui: apri il file con Safari.');
+  }
+}
+function buildChecklist() {
+  const lines = [$('printHead').textContent || 'La mia valigia', ''];
+  CATS.forEach(cat => {
+    lines.push(cat.t.toUpperCase());
+    cat.items.forEach(it => {
+      const qty = state.ov[it.k] !== undefined ? state.ov[it.k] : (lastQ[it.k] || 0);
+      lines.push((state.checks[it.k] ? '[x] ' : '[ ] ') + it.n + ' × ' + qty);
+    });
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+async function share() {
+  const text = buildChecklist();
+  const title = 'La mia valigia';
+  const file = new File([text], 'valigia.txt', { type: 'text/plain' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title, text: $('printHead').textContent, files: [file] });
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title, text });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Checklist copiata negli appunti.');
+  } catch (e) {
+    toast('Condivisione non disponibile qui: apri il file con Safari.');
+  }
+}
+
+/* ---------- avvio ---------- */
+(function init() {
+  const t = new Date();
+  $('start').value = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7));
+  $('end').value = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 12));
+  ['start', 'end', 'seasonMode', 'purpose'].forEach(id => $(id).addEventListener('change', render));
+  $('evenings').addEventListener('input', render);
+  $('destInput').addEventListener('keydown', e => { if (e.key === 'Enter') addDest(); });
+  $('addDest').addEventListener('click', addDest);
+  $('fetchWeather').addEventListener('click', fetchWeather);
+  $('reset').addEventListener('click', resetOverrides);
+  $('printBtn').addEventListener('click', printNow);
+  $('share').addEventListener('click', share);
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (framed) $('frameNote').style.display = 'block';
+  load();
+  renderDest();
+  render();
+})();
+</script>
+<div id="toast"></div>
+</body>
+</html>
